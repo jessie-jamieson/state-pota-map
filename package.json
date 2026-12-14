@@ -1,7 +1,7 @@
 {
   "name": "maryland-pota-year-in-review",
   "version": "1.0.0",
-  "description": "Maryland Parks on the Air 2026 year in review",
+  "description": "Maryland Parks on the Air 2026 year in review: 3D activity map, filters, leaderboards, hunter heatmaps and a per-callsign recap, built from the POTA API",
   "scripts": {
     "map": "node scripts/mk.js",
     "check": "python3 scripts/check.py",
@@ -15,5 +15,6 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "private": true
+  "private": true,
+  "license": "MIT"
 }

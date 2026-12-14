@@ -71,3 +71,7 @@ only.
 Refreshing the data means pulling `/location/parks/US-MD` and
 `/park/activations/{ref}?count=all` for each park again, then re-encoding the logs in the
 format `data/raw/c*.txt` uses (`ref#count.contacts|callIndex:dayCcwDdigitalPphone,...`).
+
+## Licence
+
+MIT. See `LICENSE`. The activation data comes from the public POTA API and map shapes from the us-atlas and world-atlas packages.
