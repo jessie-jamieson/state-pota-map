@@ -1,0 +1,11 @@
+const t=require('topojson-client'),s=require('topojson-simplify');
+let topo=require('us-atlas/counties-10m.json');
+topo=s.simplify(s.presimplify(topo),2e-6);
+const md={type:'GeometryCollection',geometries:topo.objects.counties.geometries.filter(g=>g.id.startsWith('24'))};
+const W=1000,L0=-79.55,L1=-74.95,T0=39.78,k=W/((L1-L0)*Math.cos(38.8*Math.PI/180)),kx=k*Math.cos(38.8*Math.PI/180);
+const P=([x,y])=>[Math.round((x-L0)*kx*10)/10,Math.round((T0-y)*k*10)/10];
+const path=g=>{const polys=g.type==='MultiPolygon'?g.coordinates:g.type==='Polygon'?[g.coordinates]:g.coordinates.map(l=>[l]);
+ return polys.map(p=>p.map(r=>'M'+r.map(c=>P(c).join(',')).join('L')+(g.type==='MultiLineString'?'':'Z')).join('')).join('');};
+const outline=path(t.merge(topo,md.geometries)), inner=path(t.mesh(topo,md,(a,b)=>a!==b));
+require('fs').writeFileSync('site/map.js','window.MDMAP='+JSON.stringify({outline,inner,k,kx,L0,T0,H:Math.round((T0-37.85)*k)})+';');
+console.log(outline.length,inner.length,k,kx,Math.round((T0-37.85)*k));

@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maryland POTA year in review</title>
+<meta name="claude:search" content="A year-in-review page for Parks on the Air amateur radio activity across all 186 Maryland parks in 2026. It has filters for mode, day of week, date, park and operator, a personal year in review for any callsign, headline stat tiles, a top parks table, US and world heatmaps of where hunters are, a tilted 3D map of Maryland with a column at each park that grows month by month when you press play, charts by month, weekday and mode, leaderboards of top activators and hunters, records, and a sortable table of every park. Also known as a POTA wrapped or ham radio annual recap dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: field-log sheet. Condensed signage headings, callsigns in mono, one tilted map as the centrepiece, tables below. */
+:root{--bg:#eef1ee;--surface:#ffffff;--ink:#17211e;--muted:#5c6a65;--line:#d6ddd8;--land:#dfe7e0;--land-edge:#b4c2b8;--accent:#b8860b;--s1:#257de0;--s1-top:#84b9f3;--s1-dark:#1757ac;--s2:#f47230;--s3:#00b894;--h1:#84b9f3;--h2:#519ced;--h3:#257de0;--h4:#1757ac;--h5:#0e3d7e;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111514;--surface:#191c1b;--ink:#ecf0ee;--muted:#98a5a0;--line:#2c3331;--land:#252c29;--land-edge:#46524d;--accent:#e0ae3a;--s1:#338ced;--s1-top:#84b9f3;--s1-dark:#1757ac;--s2:#e76624;--s3:#00a888;--h1:#1757ac;--h2:#2370cd;--h3:#519ced;--h4:#9dc8f7;--h5:#cce3fd}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111514;--surface:#191c1b;--ink:#ecf0ee;--muted:#98a5a0;--line:#2c3331;--land:#252c29;--land-edge:#46524d;--accent:#e0ae3a;--s1:#338ced;--s1-top:#84b9f3;--s1-dark:#1757ac;--s2:#e76624;--s3:#00a888;--h1:#1757ac;--h2:#2370cd;--h3:#519ced;--h4:#9dc8f7;--h5:#cce3fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body)}
+main{max-width:1120px;margin:0 auto;padding:28px 20px 56px;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:26px;text-transform:uppercase}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.call{font-family:var(--mono);font-weight:500}.num{font-variant-numeric:tabular-nums}.muted{color:var(--muted)}.small{font-size:13px}
+a{color:inherit}button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+h1{font-size:clamp(40px,7vw,68px);font-weight:700;text-transform:uppercase}
+h1 span{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-family:var(--display);font-weight:600;font-size:44px;line-height:1}
+.tile .lab{font-weight:600}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.tile b{font-size:36px}}
+</style>
+<header>
+  <div class="eyebrow">PARKS ON THE AIR · US-MD · 1 JAN – 14 DEC 2026</div>
+  <h1>Maryland POTA <span>2026</span> in review</h1>
+  <p class="muted" style="margin:0;max-width:65ch">Every activation logged from Maryland across the state's 186 POTA parks this year, from the POTA API. Snapshot taken 14 December, so December is a partial month.</p>
+</header>
+
+<style>
+.filters{display:flex;flex-direction:column;gap:10px;padding:14px 18px}
+@media (min-width:900px){.filters{position:sticky;top:8px;z-index:6;box-shadow:0 6px 18px -12px rgba(0,0,0,.45)}}
+.frow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:4px;min-width:0}.fg.grow{flex:1 1 200px}
+.fl{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tg button{background:transparent;border:0;border-right:1px solid var(--line);padding:6px 9px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+.tg button:last-child{border-right:0}
+.tg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.filters input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 8px;font-size:13.5px;min-width:0;width:100%}
+#f-call{width:130px}
+#f-reset{background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13.5px}
+#f-reset:disabled{opacity:.45;cursor:default}
+</style>
+<section class="card filters" id="filters" aria-label="Filters">
+  <div class="frow">
+    <div class="fg"><span class="fl">Mode</span><div class="tg" id="f-mode" role="group" aria-label="Modes"></div></div>
+    <div class="fg"><span class="fl">Day of week (UTC)</span><div class="tg" id="f-dow" role="group" aria-label="Days of the week"></div></div>
+    <div class="fg"><label class="fl" for="f-from">From</label><input type="date" id="f-from"></div>
+    <div class="fg"><label class="fl" for="f-to">To</label><input type="date" id="f-to"></div>
+    <div class="fg grow"><label class="fl" for="f-park">Park</label><input id="f-park" list="dl-park" placeholder="All parks" autocomplete="off"><datalist id="dl-park"></datalist></div>
+    <div class="fg"><label class="fl" for="f-call">Operator</label><input id="f-call" list="dl-call" placeholder="All callsigns" autocomplete="off"><datalist id="dl-call"></datalist></div>
+    <button type="button" id="f-reset">Reset</button>
+  </div>
+  <div class="small muted" id="summary">Loading activation logs…</div>
+</section>
+
+<section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+<style>
+.maphead{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn{background:var(--ink);color:var(--surface);border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;min-width:132px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:7px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.scrub{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:200px}
+.scrub input{flex:1;accent-color:var(--s1)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:900px){.mapgrid{grid-template-columns:1fr}}
+.mapwrap{position:relative}
+#map{display:block;width:100%;height:auto}
+.when{position:absolute;left:4px;top:0;pointer-events:none}
+.when .m{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.4vw,42px);text-transform:uppercase;line-height:1}
+.col{cursor:pointer}.col .hit{fill:transparent}
+.col .base{fill:var(--land-edge)}
+.col .body{fill:url(#cyl)}.col .cap{fill:var(--s1-top);stroke:var(--surface);stroke-width:.6}
+.col.sel .body{fill:var(--accent)}.col.sel .cap{fill:var(--accent);filter:brightness(1.25)}.col.sel .base{fill:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:transparent;cursor:pointer;font-size:13px;text-align:left}
+.chip.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#detail{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#detail h3{font-family:var(--display);font-size:24px;font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kv b{display:block;font-family:var(--display);font-size:26px;font-weight:600;line-height:1.1}
+.modebar{display:flex;gap:2px;height:12px}
+.modebar i{display:block;height:100%;border-radius:3px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.mini{display:flex;align-items:flex-end;gap:2px;height:56px}
+.mini i{flex:1;background:var(--s1);border-radius:2px 2px 0 0;min-height:1px;opacity:.45}
+.mini i.on{opacity:1}
+.minilab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+</style>
+<section class="card">
+  <div class="maphead">
+    <h2>The year on the map</h2>
+    <div class="controls">
+      <button class="btn" id="play" type="button">▶ Play the year</button>
+      <div class="seg" role="group" aria-label="What the columns show">
+        <button type="button" id="mode-cum" aria-pressed="true">Running total</button>
+        <button type="button" id="mode-mon" aria-pressed="false">Each month</button>
+      </div>
+      <label class="scrub"><span class="small muted">Jan</span><input id="scrub" type="range" min="1" max="12" step="1" value="12" aria-label="Month"><span class="small muted">Dec</span></label>
+    </div>
+  </div>
+  <div class="mapgrid">
+    <div>
+      <div class="mapwrap">
+        <div class="when"><div class="m" id="when-m"></div><div class="small muted num" id="when-n"></div></div>
+        <svg id="map" viewBox="0 0 1000 500" role="img" aria-label="Tilted map of Maryland with a column at each park. Column height is the number of activations.">
+          <defs><linearGradient id="cyl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--s1)"/><stop offset=".55" stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s1-dark)"/></linearGradient></defs>
+          <g id="ground"></g><g id="cols"></g>
+        </svg>
+      </div>
+      <p class="small muted" id="scale" style="margin:4px 0 8px"></p>
+      <div class="small muted">Two trails have their POTA reference point outside Maryland, so they sit off the map:</div>
+      <div class="chips" id="offmap"></div>
+    </div>
+    <aside id="detail" aria-live="polite"></aside>
+  </div>
+</section>
+
+<style>
+.sub{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.spark{display:flex;align-items:flex-end;gap:1px;height:26px;width:96px}
+.spark i{flex:1;background:var(--s1);border-radius:1px 1px 0 0;min-height:1px}
+.mb{display:flex;gap:1px;height:8px;width:84px}.mb i{display:block;border-radius:2px}
+#t-top tr{cursor:pointer}#t-top tr:hover td{background:var(--bg)}
+#t-top .pn{font-weight:500}
+</style>
+<section class="card">
+  <div class="sub"><h2>Top parks of 2026</h2>
+    <div class="seg" role="group" aria-label="Which parks to rank">
+      <button type="button" id="top-solo" aria-pressed="true">Wholly in Maryland</button>
+      <button type="button" id="top-all" aria-pressed="false">Include multi-state trails</button>
+    </div></div>
+  <div class="scroll"><table><thead><tr id="top-head"><th></th><th>Park</th><th class="r"><button type="button" data-s="act">Activations</button></th><th class="r"><button type="button" data-s="q">Contacts</button></th><th class="r"><button type="button" data-s="per">Per log</button></th><th class="r"><button type="button" data-s="ops">Activators</button></th><th>Modes</th><th>Jan to Dec</th><th>Most active</th></tr></thead><tbody id="t-top"></tbody></table></div>
+  <div class="legend small" style="margin-top:10px"><span style="--c:var(--s1)">Phone</span><span style="--c:var(--s2)">CW</span><span style="--c:var(--s3)">Digital</span><span class="muted" style="--c:transparent">Select a column heading to rank by it, or a row to show the park on the map.</span></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.chart{display:block;width:100%;height:auto;margin-top:8px}
+.chart text{font:12px var(--body);fill:var(--muted)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--s1)}.chart .bar.part{opacity:.45}
+.chart .band{fill:transparent}.chart .band:hover+.bar,.chart .bar.hot{filter:brightness(1.15)}
+.chart .val{fill:var(--ink);font-weight:600}
+.split{display:flex;gap:2px;height:28px;margin:14px 0 10px}
+.split i{display:block;border-radius:4px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:6px;font-size:13px;line-height:1.35;max-width:260px;display:none}
+</style>
+<section class="two">
+  <div class="card">
+    <h2>Activations by month</h2>
+    <p class="small muted" style="margin:4px 0 0" id="cap-month"></p>
+    <svg class="chart" id="ch-month" viewBox="0 0 620 250" role="img" aria-label="Bar chart of activations per month"></svg>
+    <p class="small muted" style="margin:6px 0 0">December is faded when it covers 1–14 December only.</p>
+  </div>
+  <div class="card">
+    <h2>By day of week</h2>
+    <p class="small muted" style="margin:4px 0 0" id="cap-wd"></p>
+    <svg class="chart" id="ch-wd" viewBox="0 0 400 250" role="img" aria-label="Bar chart of activations per weekday"></svg>
+  </div>
+</section>
+
+<section class="card">
+  <h2>How the contacts were made</h2>
+  <div class="split" id="split" role="img" aria-label="Share of contacts by mode"></div>
+  <div class="legend" id="split-legend"></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+.rank{color:var(--muted);width:28px}
+.meter{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.meter i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--s1)}
+.meter span{min-width:52px;text-align:right}
+.scroll{overflow-x:auto}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;color:var(--muted);white-space:nowrap}
+</style>
+<section class="two" style="grid-template-columns:1fr 1fr">
+  <div class="card">
+    <h2>Top activators</h2>
+    <p class="small muted" style="margin:4px 0 10px">Select a column heading to rank by it. An activation is one callsign's day at one park. A single outing from a spot that lies inside several parks counts once for each, so activations can far exceed both parks and days. Follows the filters above.</p>
+    <div class="scroll"><table><thead><tr id="act-head"><th></th><th>Call</th><th class="r"><button type="button" data-s="act">Activations</button></th><th class="r"><button type="button" data-s="parks">Parks</button></th><th class="r"><button type="button" data-s="days">Days</button></th><th class="r"><button type="button" data-s="q">Contacts</button></th></tr></thead><tbody id="t-act"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Who hunted us</h2>
+    <p class="small muted" style="margin:4px 0 10px">All-time and not affected by the filters: POTA publishes hunter totals per park with no dates. These add up each hunter's contacts across the top-10 hunter lists of the 175 parks that lie wholly in Maryland. The maps below show where these hunters are.</p>
+    <div class="scroll"><table><thead><tr id="hunt-head"><th></th><th>Call</th><th class="r"><button type="button" data-s="q">Contacts</button></th><th class="r"><button type="button" data-s="n">Parks with a top-10 spot</button></th></tr></thead><tbody id="t-hunt"></tbody></table></div>
+  </div>
+</section>
+
+<style>
+.heatgrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start}
+@media (max-width:820px){.heatgrid{grid-template-columns:1fr}}
+.heat{display:block;width:100%;height:auto}
+.heat path{stroke:var(--surface);stroke-width:.7;fill:var(--land)}
+.heat path.home{stroke:var(--accent);stroke-width:2.2}
+.heat path:hover{filter:brightness(1.12)}
+.hlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hlegend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px;background:var(--c)}
+.rk{list-style:none;margin:0;padding:0;font-size:14px}
+.rk li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.rk li:last-child{border-bottom:0}
+h3.h{font-family:var(--display);font-size:20px;font-weight:600;text-transform:uppercase;margin:0 0 6px}
+</style>
+<section class="card">
+  <div class="sub"><h2>Where the hunters are</h2>
+    <div class="seg" role="group" aria-label="What the colour shows">
+      <button type="button" id="hm-q" aria-pressed="true">Contacts</button>
+      <button type="button" id="hm-n" aria-pressed="false">Callsigns</button>
+    </div></div>
+  <p class="small muted" style="margin:0 0 14px;max-width:80ch" id="hm-note"></p>
+  <div class="heatgrid">
+    <div><h3 class="h">United States</h3><svg class="heat" id="hm-us" viewBox="0 0 960 560" role="img" aria-label="Map of the United States shaded by hunters of Maryland parks per state"></svg><div class="hlegend" id="hm-leg"></div></div>
+    <div><h3 class="h">Top states</h3><ol class="rk" id="rk-us"></ol></div>
+  </div>
+  <div class="heatgrid" style="margin-top:22px">
+    <div><h3 class="h">World</h3><svg class="heat" id="hm-w" viewBox="0 0 960 470" role="img" aria-label="World map shaded by hunters of Maryland parks per country"></svg></div>
+    <div><h3 class="h">Countries</h3><ol class="rk" id="rk-w"></ol></div>
+  </div>
+</section>
+
+<style>
+.recs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;border-top:1px solid var(--line)}
+.rec{padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
+.rec b{display:block;font-family:var(--display);font-size:30px;font-weight:600;line-height:1.1}
+.rec .k{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+@media (max-width:760px){.recs{grid-template-columns:1fr}}
+</style>
+<section class="card">
+  <h2>Records of the year</h2>
+  <div class="recs" id="recs"></div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+#q{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 10px;width:min(100%,280px)}
+#parks-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+#parks-wrap thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+th button{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+th button[aria-sort]::after{content:" ↓"}th button[aria-sort="ascending"]::after{content:" ↑"}
+#t-parks tr{cursor:pointer}#t-parks tr:hover td{background:var(--bg)}#t-parks tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+footer{font-size:13px;color:var(--muted);max-width:75ch}
+footer p{margin:0 0 6px}
+</style>
+<section class="card">
+  <div class="tools"><h2>All 186 parks</h2><input id="q" type="search" placeholder="Filter by park, reference or call" aria-label="Filter parks"></div>
+  <div id="parks-wrap"><table><thead><tr>
+    <th><button type="button" data-k="ref">Ref</button></th><th><button type="button" data-k="name">Park</button></th>
+    <th class="r"><button type="button" data-k="act">Activations</button></th><th class="r"><button type="button" data-k="q">Contacts</button></th>
+    <th class="r"><button type="button" data-k="ops">Activators</button></th><th><button type="button" data-k="top">Most active</button></th>
+  </tr></thead><tbody id="t-parks"></tbody></table></div>
+  <p class="small muted" style="margin:8px 0 0">Select a row to show that park on the map.</p>
+</section>
+
+<style>
+.me{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.me{grid-template-columns:1fr}}
+#me-form{display:flex;gap:8px;margin-top:12px}
+#me-call{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 10px;font-family:var(--mono);text-transform:uppercase}
+#me-form .btn{min-width:0}
+#me-card{border:2px solid var(--accent);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;min-height:120px}
+#me-card h3{font-family:var(--display);font-size:44px;font-weight:700;margin:0;line-height:1}
+.kv.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:480px){.kv.four{grid-template-columns:repeat(2,1fr)}}
+.facts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+</style>
+<section class="card" id="your-year">
+  <div class="me">
+    <div>
+      <h2>Your own year in review</h2>
+      <p class="small muted" style="margin:6px 0 0">Enter a callsign for its 2026 in Maryland parks: all modes, the whole year, whatever the filters above say. After you look one up, the page link (Share, Copy link) opens straight to it.</p>
+      <form id="me-form"><input id="me-call" list="dl-call" placeholder="Callsign" aria-label="Callsign" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Show</button></form>
+    </div>
+    <div id="me-card" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer>
+  <p><b>How this was counted.</b> Source: api.pota.app park lists, activation histories and park leaderboards for location US-MD, read on 14 December 2026. This page is a snapshot and does not update itself.</p>
+  <p><b>Filters.</b> Mode, day of week, date, park and operator are recomputed from every activation log. The API publishes one summary per activator, park and UTC day with contact counts by mode, and nothing finer, so band and time of day cannot be filtered: individual contacts are only in each activator's own logs.</p>
+  <p>An activation is one callsign's UTC day at one park with 10 or more contacts. Eleven references cross state lines (the C&amp;O Canal, the Appalachian Trail and other trails); for those, only logs filed from Maryland are counted.</p>
+</footer>
+</main>
+<div id="tip" role="status"></div>
+
+<script src="map.js"></script>
+<script src="parks.js"></script>
+<script src="hunters.js"></script>
+<script>
+(async () => {
+const G = window.MDMAP, HU = window.HUNT;
+const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const M3 = MN.map(m => m.slice(0,3));
+const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MODES = [['ph', 'Phone', '--s1'], ['cw', 'CW', '--s2'], ['da', 'Digital', '--s3']];
+const f = n => n.toLocaleString('en-US');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svg = (tag, attrs, parent) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pl = (n, w) => `${f(n)} ${w}${n === 1 ? '' : 's'}`;
+
+/* ---------- data ---------- */
+let CALLS, ENT;
+try { const j = await (await fetch('entries.json')).json(); CALLS = j.calls; ENT = j.e; }
+catch (e) { $('summary').textContent = 'The activation logs did not load. Reload the page to try again.'; return; }
+const LAST = 348; // 14 December
+const monthOf = [], dowOf = [], domOf = [];
+for (let d = 1; d <= 366; d++) { const t = new Date(Date.UTC(2026, 0, d)); monthOf[d] = t.getUTCMonth(); dowOf[d] = t.getUTCDay(); domOf[d] = t.getUTCDate(); }
+const dayLabel = d => M3[monthOf[d]] + ' ' + domOf[d];
+const iso = d => new Date(Date.UTC(2026, 0, d)).toISOString().slice(0, 10);
+const doyOf = s => { const m = /^2026-(\d\d)-(\d\d)$/.exec(s); return m ? Math.round((Date.UTC(2026, +m[1] - 1, +m[2]) - Date.UTC(2026, 0, 1)) / 864e5) + 1 : null; };
+const parks = window.PARKS.map((p, i) => ({ i, ref: p[0], name: p[1], lat: p[2], lon: p[3], multi: p[4] }));
+
+/* ---------- tooltip ---------- */
+const tip = $('tip');
+const showTip = (ev, html) => { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY - h - 10; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y < 8) y = ev.clientY + 16; tip.style.left = Math.max(8,x) + 'px'; tip.style.top = y + 'px'; };
+const hideTip = () => { tip.style.display = 'none'; };
+
+/* ---------- filters and the one pass over the logs ---------- */
+const F = { ph: true, cw: true, da: true, dow: [1,1,1,1,1,1,1], from: 1, to: LAST, park: -1, call: -1 };
+let A;
+const compute = () => {
+  A = { att: 0, act: 0, q: 0, cw: 0, da: 0, ph: 0, mA: Array(12).fill(0), mQ: Array(12).fill(0), wd: Array(7).fill(0), byDay: new Map(), callAct: new Map(), callQ: new Map(), callParks: new Map(), callDays: new Map(), best: null };
+  parks.forEach(p => { p.att = p.act = p.q = p.cw = p.da = p.ph = 0; p.mon = Array(12).fill(0); p.calls = new Map(); });
+  for (let k = 0; k < ENT.length; k += 6) { const pi = ENT[k], ci = ENT[k + 1], d = ENT[k + 2];
+    if ((F.park >= 0 && pi !== F.park) || (F.call >= 0 && ci !== F.call) || d < F.from || d > F.to || !F.dow[dowOf[d]]) continue;
+    const cw = F.cw ? ENT[k + 3] : 0, da = F.da ? ENT[k + 4] : 0, ph = F.ph ? ENT[k + 5] : 0, n = cw + da + ph; if (!n) continue;
+    const p = parks[pi], m = monthOf[d];
+    A.att++; A.q += n; A.cw += cw; A.da += da; A.ph += ph; A.mQ[m] += n; p.att++; p.q += n; p.cw += cw; p.da += da; p.ph += ph; A.callQ.set(ci, (A.callQ.get(ci) || 0) + n);
+    if (n >= 10) { A.act++; A.mA[m]++; A.wd[dowOf[d]]++; p.act++; p.mon[m]++; p.calls.set(ci, (p.calls.get(ci) || 0) + 1); A.byDay.set(d, (A.byDay.get(d) || 0) + 1); A.callAct.set(ci, (A.callAct.get(ci) || 0) + 1);
+      let s = A.callParks.get(ci); if (!s) A.callParks.set(ci, s = new Set()); s.add(pi);
+      let ds = A.callDays.get(ci); if (!ds) A.callDays.set(ci, ds = new Set()); ds.add(d); }
+    if (!A.best || n > A.best.n) A.best = { n, ci, d, parks: [pi] }; else if (n === A.best.n && ci === A.best.ci && d === A.best.d) A.best.parks.push(pi); }
+  parks.forEach(p => { let s = 0; p.cum = p.mon.map(v => s += v); p.ops = p.calls.size; let t = -1, tn = 0; p.calls.forEach((v, c) => { if (v > tn) { tn = v; t = c; } }); p.top = t < 0 ? '' : CALLS[t]; p.topN = tn; });
+  A.ops = A.callAct.size; A.parksAct = parks.filter(p => p.act).length;
+  A.byAct = [...parks].sort((a, b) => b.act - a.act || b.q - a.q);
+};
+// unfiltered activation counts per callsign, for ranks in the personal recap
+const baseAct = new Map();
+for (let k = 0; k < ENT.length; k += 6) if (ENT[k + 3] + ENT[k + 4] + ENT[k + 5] >= 10) baseAct.set(ENT[k + 1], (baseAct.get(ENT[k + 1]) || 0) + 1);
+const baseRank = [...baseAct.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+
+/* ---------- filter controls ---------- */
+$('f-mode').innerHTML = MODES.map(m => `<button type="button" data-m="${m[0]}" aria-pressed="true">${m[1]}</button>`).join('');
+$('f-dow').innerHTML = WD.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="true" title="${d}">${d.slice(0, 3)}</button>`).join('');
+$('dl-park').innerHTML = parks.map(p => `<option value="${esc(p.ref + ' ' + p.name)}">`).join('');
+$('dl-call').innerHTML = CALLS.map(c => `<option value="${c}">`).join('');
+['f-from', 'f-to'].forEach(id => { $(id).min = iso(1); $(id).max = iso(LAST); });
+let parkMiss = '', callMiss = '';
+const syncControls = () => {
+  document.querySelectorAll('#f-mode button').forEach(b => b.setAttribute('aria-pressed', !!F[b.dataset.m]));
+  document.querySelectorAll('#f-dow button').forEach(b => b.setAttribute('aria-pressed', !!F.dow[+b.dataset.d]));
+  $('f-from').value = iso(F.from); $('f-to').value = iso(F.to);
+  if (F.park >= 0) $('f-park').value = parks[F.park].ref + ' ' + parks[F.park].name; else if (!parkMiss) $('f-park').value = '';
+  if (F.call >= 0) $('f-call').value = CALLS[F.call]; else if (!callMiss) $('f-call').value = '';
+};
+$('f-mode').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.m;
+  if (F[k] && MODES.filter(m => F[m[0]]).length === 1) { F.ph = F.cw = F.da = true; } else F[k] = !F[k]; renderAll(); });
+$('f-dow').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const i = +b.dataset.d;
+  if (F.dow[i] && F.dow.filter(Boolean).length === 1) F.dow = [1,1,1,1,1,1,1]; else F.dow[i] = F.dow[i] ? 0 : 1; renderAll(); });
+const readDates = () => { let a = doyOf($('f-from').value) || 1, b = doyOf($('f-to').value) || LAST; a = Math.min(Math.max(a, 1), LAST); b = Math.min(Math.max(b, 1), LAST); if (a > b) [a, b] = [b, a]; F.from = a; F.to = b; renderAll(); };
+$('f-from').addEventListener('change', readDates); $('f-to').addEventListener('change', readDates);
+const readPark = () => { const v = $('f-park').value.trim(), u = v.toUpperCase(); parkMiss = ''; F.park = -1;
+  if (v) { let hit = parks.filter(p => p.ref + ' ' + p.name === v || p.ref === u || p.ref === 'US-' + u); if (!hit.length) hit = parks.filter(p => (p.ref + ' ' + p.name).toUpperCase().includes(u));
+    if (hit.length === 1) F.park = hit[0].i; else parkMiss = hit.length ? `${hit.length} parks match “${v}”; pick one from the list` : `no park matches “${v}”`; }
+  if (F.park >= 0) select(parks[F.park]); renderAll(); };
+const readCall = () => { const v = $('f-call').value.trim().toUpperCase(); callMiss = ''; F.call = v ? CALLS.indexOf(v) : -1; if (v && F.call < 0) callMiss = `no 2026 logs from ${v}`; renderAll(); };
+$('f-park').addEventListener('change', readPark); $('f-call').addEventListener('change', readCall);
+$('f-reset').addEventListener('click', () => { Object.assign(F, { ph: true, cw: true, da: true, dow: [1,1,1,1,1,1,1], from: 1, to: LAST, park: -1, call: -1 }); parkMiss = callMiss = ''; renderAll(); });
+const modesOn = () => MODES.filter(m => F[m[0]]);
+const filtered = () => modesOn().length < 3 || F.dow.includes(0) || F.from > 1 || F.to < LAST || F.park >= 0 || F.call >= 0;
+const renderSummary = () => { const parts = [];
+  if (modesOn().length < 3) parts.push(modesOn().map(m => m[1]).join(' + ') + ' only');
+  if (F.dow.includes(0)) parts.push(WD.filter((d, i) => F.dow[i]).map(d => d.slice(0, 3)).join(', '));
+  if (F.from > 1 || F.to < LAST) parts.push(F.from === F.to ? dayLabel(F.from) : dayLabel(F.from) + ' to ' + dayLabel(F.to));
+  if (F.park >= 0) parts.push(parks[F.park].name);
+  if (F.call >= 0) parts.push(CALLS[F.call]);
+  let s = parts.length ? '<b>Filtered:</b> ' + parts.map(esc).join(' · ') + '.' : 'Showing everything: all modes, days, parks and operators.';
+  if (modesOn().length < 3) s += ' An activation here needs 10 contacts in the selected modes.';
+  const miss = [parkMiss, callMiss].filter(Boolean); if (miss.length) s += ' <b>Not applied:</b> ' + esc(miss.join('; ')) + '.';
+  $('summary').innerHTML = s; $('f-reset').disabled = !filtered() && !miss.length; };
+
+/* ---------- headline tiles ---------- */
+const renderTiles = () => { const short = A.att - A.act;
+  $('tiles').innerHTML = [
+    [f(A.act), pl(A.act, 'activation').replace(/^[\d,]+ /, ''), `${pl(A.att, 'attempt')}; ${f(short)} ended short of 10 contacts`],
+    [f(A.q), 'contacts logged', A.att ? `about ${Math.round(A.q / A.att)} per attempt` : 'none match these filters'],
+    [f(A.ops), A.ops === 1 ? 'activator' : 'activators', 'callsigns with at least one activation'],
+    [`${A.parksAct}<span class="muted" style="font-size:.5em"> of ${F.park >= 0 ? 1 : parks.length}</span>`, 'parks on the air', F.park >= 0 ? 'one park selected' : `${pl(parks.length - A.parksAct, 'park')} with no activation`]
+  ].map(t => `<div class="tile"><b class="num">${t[0]}</b><span class="lab">${t[1]}</span><span class="small muted">${t[2]}</span></div>`).join(''); };
+
+/* ---------- 3D map ---------- */
+const TILT = 0.6, TOP = 165, HMAX = 215, CW = 4.2;
+parks.forEach(p => { p.x = (p.lon - G.L0) * G.kx; p.gy = TOP + (G.T0 - p.lat) * G.k * TILT; p.on = p.x > 0 && p.x < 1000 && p.lat > 37.85 && p.lat < G.T0; });
+const onMap = parks.filter(p => p.on).sort((a, b) => a.gy - b.gy), offMap = parks.filter(p => !p.on);
+const ground = $('ground'), T = `translate(0,${TOP}) scale(1,${TILT})`;
+svg('path', { d: G.outline, transform: `translate(0,${TOP + 7}) scale(1,${TILT})`, fill: 'var(--land-edge)' }, ground);
+svg('path', { d: G.outline, transform: T, fill: 'var(--land)', stroke: 'var(--land-edge)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }, ground);
+svg('path', { d: G.inner, transform: T, fill: 'none', stroke: 'var(--land-edge)', 'stroke-width': .6, 'stroke-opacity': .7, 'vector-effect': 'non-scaling-stroke' }, ground);
+const state = { month: 11, mode: 'cum', sel: null, timer: null };
+let maxCum = 1, maxMon = 1;
+const valueOf = p => state.mode === 'cum' ? p.cum[state.month] : p.mon[state.month];
+const scaleMax = () => state.mode === 'cum' ? maxCum : maxMon;
+const heightOf = p => { const v = valueOf(p); return v ? Math.max(2.5, v / scaleMax() * HMAX) : 0; };
+const colsG = $('cols');
+onMap.forEach(p => {
+  const g = svg('g', { class: 'col', tabindex: 0, role: 'button', 'aria-label': p.name }, colsG);
+  svg('ellipse', { class: 'base', cx: p.x, cy: p.gy, rx: CW, ry: CW * .5 }, g);
+  p.body = svg('rect', { class: 'body', x: p.x - CW, width: CW * 2, y: p.gy, height: 0 }, g);
+  p.cap = svg('ellipse', { class: 'cap', cx: p.x, cy: p.gy, rx: CW, ry: CW * .5 }, g);
+  p.hit = svg('rect', { class: 'hit', x: p.x - 8, width: 16, y: p.gy - 10, height: 16 }, g);
+  p.g = g; p.h = 0;
+  g.addEventListener('mousemove', ev => showTip(ev, `<b>${esc(p.name)}</b><br>${pl(valueOf(p), 'activation')} ${state.mode === 'cum' ? 'through' : 'in'} ${MN[state.month]}`));
+  g.addEventListener('mouseleave', hideTip);
+  g.addEventListener('click', () => select(p));
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(p); } });
+});
+const paint = p => { const h = p.h; p.body.setAttribute('y', p.gy - h); p.body.setAttribute('height', h); p.cap.setAttribute('cy', p.gy - h);
+  p.body.style.display = p.cap.style.display = h > 0.3 ? '' : 'none'; p.hit.setAttribute('y', p.gy - h - 6); p.hit.setAttribute('height', h + 12); };
+let raf = 0;
+const animate = () => { cancelAnimationFrame(raf); const from = onMap.map(p => p.h), to = onMap.map(heightOf), t0 = performance.now(), dur = reduce ? 0 : 520;
+  const step = now => { const t = dur ? Math.max(0, Math.min(1, (now - t0) / dur)) : 1, e = 1 - Math.pow(1 - t, 3); onMap.forEach((p, i) => { p.h = from[i] + (to[i] - from[i]) * e; paint(p); }); if (t < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step); };
+const offBox = $('offmap');
+offMap.forEach(p => { p.chip = document.createElement('button'); p.chip.type = 'button'; p.chip.className = 'chip'; p.chip.addEventListener('click', () => select(p)); offBox.appendChild(p.chip); });
+const renderMap = () => { const cum = state.mode === 'cum', m = state.month;
+  maxCum = Math.max(1, ...onMap.map(p => p.cum[11])); maxMon = Math.max(1, ...onMap.map(p => Math.max(...p.mon)));
+  $('when-m').textContent = (cum ? (m === 0 ? '' : 'Jan – ') : '') + MN[m];
+  const total = cum ? A.mA.slice(0, m + 1).reduce((a, b) => a + b, 0) : A.mA[m];
+  const live = parks.filter(p => (cum ? p.cum[m] : p.mon[m]) > 0).length;
+  $('when-n').textContent = `${pl(total, 'activation')} · ${pl(live, 'park')} on the air` + (m === 11 ? ' · through 14 Dec' : '');
+  $('scale').textContent = `Column height is activations ${cum ? 'so far this year' : 'in the month'}. Full height is ${f(scaleMax())}, the busiest on-map park${cum ? '' : ' in its busiest month'}${filtered() ? ' under the current filters' : ''}. Select a column for the park's details.`;
+  offMap.forEach(p => { p.chip.innerHTML = `${esc(p.name)} · <b class="num">${f(valueOf(p))}</b>`; });
+  $('scrub').value = m + 1; $('scrub').setAttribute('aria-valuetext', MN[m]);
+  $('mode-cum').setAttribute('aria-pressed', cum); $('mode-mon').setAttribute('aria-pressed', !cum);
+  animate(); renderDetail(); };
+
+/* ---------- selected park ---------- */
+const modeParts = p => [[p.ph, '--s1', 'Phone'], [p.cw, '--s2', 'CW'], [p.da, '--s3', 'Digital']].filter(x => x[0]);
+const modeBar = p => { const t = p.q || 1, parts = modeParts(p); return `<div class="modebar">${parts.map(x => `<i style="flex:${x[0]} 0 0;background:var(${x[1]})"></i>`).join('')}</div>
+  <div class="legend">${parts.map(x => `<span style="--c:var(${x[1]})">${x[2]} ${Math.round(x[0] / t * 100)}%</span>`).join('')}</div>`; };
+const renderDetail = () => { const p = state.sel, mx = Math.max(1, ...p.mon);
+  $('detail').innerHTML = `<div><div class="eyebrow">${p.ref}${p.multi ? ' · crosses state lines' : ''}</div><h3>${esc(p.name)}</h3></div>` +
+  (p.act ? `<div class="kv"><div><b class="num">${f(p.act)}</b><span class="small muted">activations</span></div><div><b class="num">${f(p.q)}</b><span class="small muted">contacts</span></div><div><b class="num">${f(p.ops)}</b><span class="small muted">activators</span></div></div>
+  ${modeBar(p)}
+  <div><div class="small muted" style="margin-bottom:4px">Activations by month</div><div class="mini">${p.mon.map((v, i) => `<i class="${i === state.month ? 'on' : ''}" style="height:${v / mx * 100}%" title="${M3[i]}: ${v}"></i>`).join('')}</div><div class="minilab"><span>Jan</span><span>peak ${mx} in ${M3[p.mon.indexOf(mx)]}</span><span>Dec</span></div></div>
+  <div class="small">Most active here: <span class="call">${p.top}</span>, ${f(p.topN)} of ${pl(p.act, 'activation')}.</div>`
+  : `<p class="small muted" style="margin:0">${p.att ? 'Attempted, but no log reached 10 contacts' : 'No activations from Maryland'}${filtered() ? ' under the current filters.' : ' in 2026.'}</p>`) +
+  `<a class="small" href="https://pota.app/#/park/${p.ref}">Open ${p.ref} on pota.app</a>`; };
+function select(p, scroll) { if (state.sel) { state.sel.g && state.sel.g.classList.remove('sel'); state.sel.chip && state.sel.chip.classList.remove('sel'); }
+  state.sel = p; p.g && p.g.classList.add('sel'); p.chip && p.chip.classList.add('sel'); if (A) renderDetail();
+  document.querySelectorAll('#t-parks tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.ref === p.ref));
+  if (scroll) $('map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }
+const stop = () => { clearInterval(state.timer); state.timer = null; $('play').textContent = '▶ Play the year'; };
+$('play').addEventListener('click', () => { if (state.timer) return stop();
+  if (state.month === 11) state.month = 0; else state.month++; renderMap(); $('play').textContent = '❚❚ Pause';
+  state.timer = setInterval(() => { if (state.month >= 11) return stop(); state.month++; renderMap(); if (state.month >= 11) stop(); }, 950); });
+$('scrub').addEventListener('input', e => { stop(); state.month = +e.target.value - 1; renderMap(); });
+$('mode-cum').addEventListener('click', () => { state.mode = 'cum'; renderMap(); });
+$('mode-mon').addEventListener('click', () => { state.mode = 'mon'; renderMap(); });
+
+/* ---------- bar charts ---------- */
+const bars = (id, labels, vals, opt = {}) => { const el = $(id), [,, W, H] = el.getAttribute('viewBox').split(' ').map(Number), L = 44, R = 6, Tm = 18, B = 26; el.textContent = '';
+  const raw = Math.max(...vals); if (!raw) { svg('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle' }, el).textContent = 'No activations match these filters'; return; }
+  const stepv = [1,2,5,10,20,50,100,200,250,500,1000].find(s => raw / s <= 5) || 2000, top = (Math.ceil(raw / stepv) + (raw % stepv > stepv * .8 ? 1 : 0)) * stepv, ph = H - Tm - B, band = (W - L - R) / vals.length, bw = Math.min(34, band * .62);
+  for (let v = 0; v <= top; v += stepv) { const y = Tm + ph - v / top * ph; svg('line', { class: 'grid', x1: L, x2: W - R, y1: y, y2: y }, el); svg('text', { x: L - 8, y: y + 4, 'text-anchor': 'end' }, el).textContent = f(v); }
+  const hi = vals.indexOf(raw);
+  vals.forEach((v, i) => { const x = L + band * i + (band - bw) / 2, h = v / top * ph, y = Tm + ph - h, r = Math.min(4, h);
+    const hitb = svg('rect', { class: 'band', x: L + band * i, y: Tm, width: band, height: ph }, el);
+    const b = svg('path', { class: 'bar' + (opt.partial === i ? ' part' : ''), d: `M${x},${y + h}V${y + r}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}V${y + h}Z` }, el);
+    svg('text', { x: x + bw / 2, y: H - 8, 'text-anchor': 'middle' }, el).textContent = labels[i];
+    if (i === hi) svg('text', { class: 'val', x: x + bw / 2, y: y - 5, 'text-anchor': 'middle' }, el).textContent = f(v);
+    const html = opt.tip(i, v); [hitb, b].forEach(n => { n.addEventListener('mousemove', ev => { b.classList.add('hot'); showTip(ev, html); }); n.addEventListener('mouseleave', () => { b.classList.remove('hot'); hideTip(); }); }); }); };
+const renderCharts = () => {
+  bars('ch-month', M3, A.mA, { partial: F.to >= LAST ? 11 : -1, tip: (i, v) => `<b>${MN[i]}${i === 11 ? ' 1–14' : ''}</b><br>${pl(v, 'activation')}<br>${pl(A.mQ[i], 'contact')}` });
+  const hiM = A.mA.indexOf(Math.max(...A.mA)), live = A.mA.map((v, i) => [v, i]).filter(x => x[0] && x[1] < 11), loM = live.length ? live.reduce((a, b) => b[0] < a[0] ? b : a) : null;
+  $('cap-month').textContent = A.act ? `${MN[hiM]} was the peak with ${f(A.mA[hiM])}.` + (loM && loM[1] !== hiM ? ` The quietest full month with any activity was ${MN[loM[1]]}, with ${f(loM[0])}.` : '') : 'Nothing to chart for these filters.';
+  bars('ch-wd', WD.map(d => d.slice(0, 3)), A.wd, { tip: (i, v) => `<b>${WD[i]}</b><br>${pl(v, 'activation')} (${A.act ? (v / A.act * 100).toFixed(0) : 0}%)` });
+  $('cap-wd').textContent = A.act ? `Saturdays and Sundays carried ${Math.round((A.wd[0] + A.wd[6]) / A.act * 100)}% of activations. Dates are UTC.` : 'Dates are UTC.';
+  const ms = MODES.map(m => [m[1], A[m[0]], m[2]]).filter(m => m[1]);
+  $('split').innerHTML = ms.map(m => `<i style="flex:${m[1]} 0 0;background:var(${m[2]})" title="${m[0]}: ${f(m[1])}"></i>`).join('');
+  $('split-legend').innerHTML = ms.length ? ms.map(m => `<span style="--c:var(${m[2]})"><b>${m[0]}</b> ${f(m[1])} contacts · ${(m[1] / A.q * 100).toFixed(1)}%</span>`).join('') : '<span class="muted" style="--c:transparent">No contacts match these filters.</span>'; };
+
+/* ---------- tables ---------- */
+const headSort = (headId, st, render) => { const mark = () => document.querySelectorAll('#' + headId + ' button').forEach(b => { if (b.dataset.s === st.k) b.setAttribute('aria-sort', st.dir > 0 ? 'ascending' : 'descending'); else b.removeAttribute('aria-sort'); });
+  $(headId).addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (st.k === b.dataset.s) st.dir *= -1; else { st.k = b.dataset.s; st.dir = -1; } render(); }); return mark; };
+const meter = (v, max) => `<div class="meter"><span>${f(v)}</span><i style="width:${Math.max(2, v / max * 90)}px"></i></div>`;
+const none = cols => `<tr><td colspan="${cols}" class="muted">No activations match these filters.</td></tr>`;
+let topSolo = true; const topSort = { k: 'act', dir: -1 };
+const renderTop = () => { const val = { act: p => p.act, q: p => p.q, per: p => p.q / p.att, ops: p => p.ops }, k = topSort.k;
+  const list = parks.filter(p => p.act && (!topSolo || !p.multi)).sort((a, b) => (val[k](a) - val[k](b)) * topSort.dir || b.act - a.act).slice(0, 10), mx = Math.max(1, ...list.map(val[k]));
+  const cell = (p, kk) => { const v = Math.round(val[kk](p)); return `<td class="r">${kk === k ? meter(v, mx) : f(v)}</td>`; };
+  $('t-top').innerHTML = list.length ? list.map((p, i) => { const pm = Math.max(...p.mon), t = p.q || 1;
+    return `<tr tabindex="0" data-ref="${p.ref}"><td class="rank num">${i + 1}</td><td><div class="pn">${esc(p.name)}</div><div class="small muted call">${p.ref}</div></td>${cell(p, 'act')}${cell(p, 'q')}${cell(p, 'per')}${cell(p, 'ops')}
+    <td><div class="mb" title="${modeParts(p).map(x => x[2] + ' ' + Math.round(x[0] / t * 100) + '%').join(', ')}">${modeParts(p).map(x => `<i style="flex:${x[0]} 0 0;background:var(${x[1]})"></i>`).join('')}</div></td>
+    <td><div class="spark" title="Peak ${pm} in ${M3[p.mon.indexOf(pm)]}">${p.mon.map(v => `<i style="height:${v / pm * 100}%"></i>`).join('')}</div></td>
+    <td><span class="call">${p.top}</span> <span class="muted num">${p.topN}</span></td></tr>`; }).join('') : none(9);
+  $('top-solo').setAttribute('aria-pressed', topSolo); $('top-all').setAttribute('aria-pressed', !topSolo); markTop(); };
+const markTop = headSort('top-head', topSort, () => renderTop());
+$('top-solo').addEventListener('click', () => { topSolo = true; renderTop(); });
+$('top-all').addEventListener('click', () => { topSolo = false; renderTop(); });
+const huntActs = new Set(baseRank.slice(0, 15).map(c => CALLS[c]));
+const actSort = { k: 'act', dir: -1 };
+const renderActivators = () => { const val = { act: c => A.callAct.get(c), parks: c => A.callParks.get(c).size, days: c => A.callDays.get(c).size, q: c => A.callQ.get(c) }, k = actSort.k;
+  const rows = [...A.callAct.keys()].sort((a, b) => (val[k](a) - val[k](b)) * actSort.dir || val.act(b) - val.act(a) || val.q(b) - val.q(a)).slice(0, 15), mx = Math.max(1, ...rows.map(val[k]));
+  const cell = (c, kk) => `<td class="r">${kk === k ? meter(val[kk](c), mx) : f(val[kk](c))}</td>`;
+  $('t-act').innerHTML = rows.length ? rows.map((c, i) => `<tr><td class="rank num">${i + 1}</td><td class="call">${CALLS[c]}</td>${cell(c, 'act')}${cell(c, 'parks')}${cell(c, 'days')}${cell(c, 'q')}</tr>`).join('') : none(6);
+  markAct(); };
+const markAct = headSort('act-head', actSort, () => renderActivators());
+const huntSort = { k: 'q', dir: -1 };
+const renderHunters = () => { const ix = huntSort.k === 'q' ? 0 : 1, rows = Object.entries(HU.byCall).sort((a, b) => (a[1][ix] - b[1][ix]) * huntSort.dir || b[1][0] - a[1][0]).slice(0, 15), mx = Math.max(...rows.map(r => r[1][ix]));
+  $('t-hunt').innerHTML = rows.map(([c, h], i) => `<tr><td class="rank num">${i + 1}</td><td><span class="call">${c}</span>${huntActs.has(c) ? '<span class="tag">also a top activator</span>' : ''}</td><td class="r">${ix === 0 ? meter(h[0], mx) : f(h[0])}</td><td class="r">${ix === 1 ? meter(h[1], mx) : f(h[1])}</td></tr>`).join('');
+  markHunt(); };
+const markHunt = headSort('hunt-head', huntSort, () => renderHunters());
+renderHunters();
+
+const renderRecords = () => { if (!A.act) { $('recs').innerHTML = '<div class="rec"><span class="small muted">No activations match these filters.</span></div>'; return; }
+  const first = A.byAct[0], solo = A.byAct.find(p => !p.multi && p.act), days = [...A.byDay.entries()].sort((a, b) => b[1] - a[1]), rov = [...A.callParks.entries()].map(([c, s]) => [c, s.size]).sort((a, b) => b[1] - a[1]), b = A.best, idle = parks.filter(p => !p.act && (F.park < 0 || p.i === F.park));
+  const recs = [['Busiest reference', pl(first.act, 'activation'), esc(first.name)]];
+  if (solo) recs.push(['Busiest park wholly in Maryland', pl(solo.act, 'activation'), `${esc(solo.name)}; <span class="call">${solo.top}</span> made ${solo.topN} of them`]);
+  recs.push(['Busiest day', dayLabel(days[0][0]), `${pl(days[0][1], 'activation')}.` + (days.length > 1 ? ` Next: ${days.slice(1, 3).map(d => dayLabel(d[0]) + ' (' + d[1] + ')').join(', ')}` : '')]);
+  recs.push(['Biggest single log', pl(b.n, 'contact'), `<span class="call">${CALLS[b.ci]}</span> on ${dayLabel(b.d)}, credited to ${esc(parks[b.parks[0]].name)}` + (b.parks.length > 1 ? ` and ${pl(b.parks.length - 1, 'other park')} from the same spot` : '')]);
+  recs.push(['Most parks activated', `${rov[0][1]} of ${parks.length}`, `<span class="call">${CALLS[rov[0][0]]}</span>.` + (rov.length > 1 ? ` Next: ${rov.slice(1, 3).map(r => `<span class="call">${CALLS[r[0]]}</span> (${r[1]})`).join(', ')}` : '')]);
+  recs.push(['Still waiting', pl(idle.length, 'park'), idle.length ? idle.slice(0, 6).map(p => esc(p.name)).join('; ') + (idle.length > 6 ? `; and ${idle.length - 6} more` : '') : 'Every park was activated']);
+  $('recs').innerHTML = recs.map(r => `<div class="rec"><span class="k">${r[0]}</span><b class="num">${r[1]}</b><span class="small muted">${r[2]}</span></div>`).join(''); };
+
+const sort = { k: 'act', dir: -1 };
+const renderTable = () => { const q = $('q').value.trim().toLowerCase();
+  const rows = parks.filter(p => (F.park < 0 || p.i === F.park) && (!q || (p.ref + ' ' + p.name + ' ' + p.top).toLowerCase().includes(q))).sort((a, b) => { const x = a[sort.k], y = b[sort.k]; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true })) * sort.dir || b.act - a.act; });
+  $('t-parks').innerHTML = rows.map(p => `<tr tabindex="0" data-ref="${p.ref}" class="${state.sel === p ? 'sel' : ''}"><td class="call" style="white-space:nowrap">${p.ref}</td><td>${esc(p.name)}</td><td class="r">${f(p.act)}</td><td class="r">${f(p.q)}</td><td class="r">${p.ops}</td><td>${p.top ? `<span class="call">${p.top}</span> <span class="muted num">${p.topN}</span>` : '<span class="muted">none</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No park matches that filter.</td></tr>';
+  document.querySelectorAll('#parks-wrap th button').forEach(b => { if (b.dataset.k === sort.k) b.setAttribute('aria-sort', sort.dir > 0 ? 'ascending' : 'descending'); else b.removeAttribute('aria-sort'); }); };
+document.querySelectorAll('#parks-wrap th button').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; if (sort.k === k) sort.dir *= -1; else { sort.k = k; sort.dir = typeof parks[0][k] === 'number' ? -1 : 1; } renderTable(); }));
+$('q').addEventListener('input', renderTable);
+const pick = ev => { const tr = ev.target.closest('tr[data-ref]'); if (tr) select(parks.find(p => p.ref === tr.dataset.ref), true); };
+['t-parks', 't-top'].forEach(id => { $(id).addEventListener('click', pick); $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter') pick(ev); }); });
+
+/* ---------- hunter heatmaps (all-time, not filtered) ---------- */
+const BINS = { q: [1, 50, 250, 1000, 5000], n: [1, 3, 6, 11, 20] };
+let hm = 'q', shapes = null;
+const bin = v => { if (!v) return 0; const b = BINS[hm]; let k = 0; while (k < 5 && v >= b[k]) k++; return k; };
+const allN = Object.values(HU.byCountry).reduce((a, c) => a + c.n, 0);
+$('hm-note').innerHTML = `All-time, and not affected by the filters. Built from the ${allN} callsigns that appear in a top-10 hunter list at any park wholly in Maryland. Countries come from the callsign prefix. US states come from the location or grid square on each hunter's POTA profile (${HU.located.qth + HU.located.grid} callsigns) or, where the profile gives none, the state on their FCC licence (${HU.located.fcc}). ${HU.unknown.n} callsign${HU.unknown.n === 1 ? ' has' : 's have'} no current licence and no profile location, and ${HU.unknown.n === 1 ? 'is' : 'are'} left off the state map. Maryland is outlined in gold.`;
+const drawHeat = (id, list, data, keyOf, nameOf, dOf) => { const el = $(id); el.textContent = '';
+  list.forEach(sh => { const k = keyOf(sh), d = data[k], v = d ? d[hm] : 0, b = bin(v);
+    const pth = svg('path', { d: dOf(sh), class: k === 'MD' ? 'home' : '' }, el); if (b) pth.style.fill = `var(--h${b})`;
+    pth.addEventListener('mousemove', ev => showTip(ev, `<b>${esc(nameOf(sh))}</b><br>` + (d ? `${pl(d.q, 'contact')}<br>${pl(d.n, 'callsign')}` : 'No top-10 hunters placed here')));
+    pth.addEventListener('mouseleave', hideTip); });
+  const home = el.querySelector('.home'); if (home) el.appendChild(home); };
+const rank = (id, data, nameOf, limit, note) => { const rows = Object.entries(data).sort((a, b) => b[1][hm] - a[1][hm]).slice(0, limit);
+  $(id).innerHTML = rows.map(([k, d]) => `<li><span>${esc(nameOf(k))}${note && note[k] ? ` <span class="muted small">${note[k]}</span>` : ''}</span><b class="num">${f(d[hm])}</b></li>`).join(''); };
+const renderHeat = () => { $('hm-q').setAttribute('aria-pressed', hm === 'q'); $('hm-n').setAttribute('aria-pressed', hm === 'n');
+  const b = BINS[hm]; $('hm-leg').innerHTML = `<span style="--c:var(--land)">none</span>` + b.map((lo, i) => `<span style="--c:var(--h${i + 1})">${i < 4 ? (lo === b[i + 1] - 1 ? lo : f(lo) + '–' + f(b[i + 1] - 1)) : f(lo) + '+'}</span>`).join('') + `<span style="--c:transparent">${hm === 'q' ? 'contacts' : 'callsigns'}</span>`;
+  if (shapes) { const names = Object.fromEntries(shapes.usStates.map(s => [s[0], s[1]]));
+    drawHeat('hm-us', shapes.usStates, HU.byState, s => s[0], s => s[1], s => s[2]);
+    drawHeat('hm-w', shapes.world, HU.byCountry, s => s[0], s => s[0], s => s[1]);
+    rank('rk-us', HU.byState, k => names[k] || k, 10); }
+  else rank('rk-us', HU.byState, k => k, 10);
+  rank('rk-w', HU.byCountry, k => k === 'United States of America' ? 'United States' : k, 12, { Barbados: '(too small to draw)' }); };
+$('hm-q').addEventListener('click', () => { hm = 'q'; renderHeat(); });
+$('hm-n').addEventListener('click', () => { hm = 'n'; renderHeat(); });
+renderHeat();
+fetch('shapes.json').then(r => r.json()).then(j => { shapes = j; renderHeat(); }).catch(() => { $('hm-us').outerHTML = '<p class="small muted">The map shapes did not load. The rankings beside each map still show the numbers.</p>'; });
+
+/* ---------- personal year in review ---------- */
+const recap = (raw, example) => { const call = raw.trim().toUpperCase().replace(/[^A-Z0-9/]/g, ''), ci = CALLS.indexOf(call), box = $('me-card'); if (!call) return;
+  const h = HU.byCall[call.split('/')[0]], hunterLine = h ? `<li><b>On the hunting side</b>, ${pl(h[0], 'contact')} in the top-10 hunter lists of ${pl(h[1], 'Maryland park')} (all-time).</li>` : '';
+  if (ci < 0) { box.innerHTML = `<h3>${esc(call)}</h3><p style="margin:0">No 2026 activation logs from Maryland parks under this callsign in the snapshot. POTA does not publish hunter contacts per callsign, so a hunter-only year cannot be shown here.</p>` + (hunterLine ? `<ul class="facts">${hunterLine}</ul>` : ''); return; }
+  let act = 0, att = 0, q = 0, cw = 0, da = 0, ph = 0, best = null; const pk = new Map(), days = new Map(), mon = Array(12).fill(0), wd = Array(7).fill(0), onAir = new Set();
+  for (let k = 0; k < ENT.length; k += 6) { if (ENT[k + 1] !== ci) continue; const pi = ENT[k], d = ENT[k + 2], n = ENT[k + 3] + ENT[k + 4] + ENT[k + 5];
+    att++; q += n; cw += ENT[k + 3]; da += ENT[k + 4]; ph += ENT[k + 5]; onAir.add(d);
+    if (n >= 10) { act++; pk.set(pi, (pk.get(pi) || 0) + 1); mon[monthOf[d]]++; wd[dowOf[d]]++; days.set(d, (days.get(d) || 0) + 1); }
+    if (!best || n > best.n) best = { n, d, pi }; }
+  const rk = baseRank.indexOf(ci) + 1, fav = [...pk.entries()].sort((a, b) => b[1] - a[1])[0], dl = [...days.keys()].sort((a, b) => a - b);
+  let streak = 0, run = 0; dl.forEach((d, i) => { run = i && d === dl[i - 1] + 1 ? run + 1 : 1; if (run > streak) streak = run; });
+  const multi = [...days.entries()].sort((a, b) => b[1] - a[1])[0], mx = Math.max(1, ...mon), hiM = mon.indexOf(Math.max(...mon)), hiW = wd.indexOf(Math.max(...wd));
+  const facts = [];
+  if (act) { facts.push(`<li><b>Rank:</b> number ${rk} of ${baseRank.length} activators in Maryland by activations.</li>`);
+    facts.push(`<li><b>Favourite park:</b> ${esc(parks[fav[0]].name)}, ${pl(fav[1], 'activation')}.</li>`);
+    facts.push(`<li><b>Biggest log:</b> ${pl(best.n, 'contact')} on ${dayLabel(best.d)} at ${esc(parks[best.pi].name)}.</li>`);
+    if (multi[1] > 1) facts.push(`<li><b>Most parks in one day:</b> ${multi[1]} on ${dayLabel(multi[0])}.</li>`);
+    facts.push(`<li><b>Busiest month and day:</b> ${MN[hiM]} (${pl(mon[hiM], 'activation')}), and ${WD[hiW]}s most often.</li>`);
+    if (streak > 1) facts.push(`<li><b>Longest streak:</b> ${streak} days in a row with an activation.</li>`);
+    facts.push(`<li><b>Season:</b> first activation ${dayLabel(dl[0])}, latest ${dayLabel(dl[dl.length - 1])}.</li>`); }
+  else facts.push(`<li>${pl(att, 'attempt')} logged, none reaching 10 contacts yet.</li>`);
+  box.innerHTML = `<div class="eyebrow">${example ? 'EXAMPLE · ' : ''}2026 IN MARYLAND PARKS</div><h3><span class="call">${call}</span></h3>
+    <div class="kv four"><div><b class="num">${f(act)}</b><span class="small muted">activations</span></div><div><b class="num">${f(q)}</b><span class="small muted">contacts</span></div><div><b class="num">${pk.size}</b><span class="small muted">parks</span></div><div><b class="num">${onAir.size}</b><span class="small muted">days on the air</span></div></div>
+    ${modeBar({ q, cw, da, ph })}
+    <div><div class="small muted" style="margin-bottom:4px">Activations by month</div><div class="mini">${mon.map((v, i) => `<i class="on" style="height:${v / mx * 100}%" title="${M3[i]}: ${v}"></i>`).join('')}</div><div class="minilab"><span>Jan</span><span>Dec</span></div></div>
+    <ul class="facts">${facts.join('')}${hunterLine}</ul>
+    <div><button type="button" class="btn" id="me-filter">Filter the whole page to ${call}</button></div>`;
+  $('me-filter').addEventListener('click', () => { F.call = ci; callMiss = ''; renderAll(); $('filters').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }); };
+$('me-form').addEventListener('submit', ev => { ev.preventDefault(); const v = $('me-call').value.trim().toUpperCase(); if (!v) return; recap(v);
+  if (/^[A-Z0-9]+$/.test(v)) { try { history.replaceState(null, '', '#op-' + v.toLowerCase()); } catch (e) { try { location.hash = 'op-' + v.toLowerCase(); } catch (e2) {} } } });
+const fromHash = () => { const m = /^#op-([a-z0-9]+)$/.exec(location.hash); if (m) { $('me-call').value = m[1].toUpperCase(); recap(m[1]); return true; } return false; };
+addEventListener('hashchange', fromHash);
+
+/* ---------- render everything ---------- */
+function renderAll() { compute(); syncControls(); renderSummary(); renderTiles(); renderMap(); renderTop(); renderCharts(); renderActivators(); renderRecords(); renderTable(); }
+compute();
+state.sel = A.byAct.find(p => !p.multi) || parks[0]; state.sel.g && state.sel.g.classList.add('sel');
+renderAll();
+if (!fromHash()) recap(CALLS[baseRank[0]], true);
+})();
+</script>
+</body>
+</html>
